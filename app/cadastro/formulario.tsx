@@ -1,6 +1,66 @@
 "use client";
 
+import { useState } from "react";
+import { z } from "zod";
+
 export default function Cadastro() {
+
+  const cadastroSchema = z.object({
+   nomeCompleto: z
+    .string()
+    .trim()
+    .min(3, "Nome deve ter pelo menos 3 caracteres"),
+
+   protocolo: z
+    .string()
+    .trim()
+    .min(1, "Informe o protocolo"),
+
+   dataNascimento: z
+    .string()
+    .trim()
+    .min(1, "Informe a data de nascimento"),
+ });
+
+  const [nomeCompleto, setNomeCompleto] = useState("");
+  const [protocolo, setProtocolo] = useState("");
+  const [dataNascimento, setDataNascimento] = useState("");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [messageSuccess, setMessageSuccess] = useState("");
+
+  const handleSubmit = () => {
+  const resultado = cadastroSchema.safeParse({
+    nomeCompleto,
+    protocolo,
+    dataNascimento,
+  });
+
+  if (!resultado.success) {
+    setMessageSuccess("");
+
+    const fieldErrors = resultado.error.flatten().fieldErrors;
+
+    setErrors({
+      nomeCompleto: fieldErrors.nomeCompleto?.[0] || "",
+      protocolo: fieldErrors.protocolo?.[0] || "",
+      dataNascimento: fieldErrors.dataNascimento?.[0] || "",
+    });
+
+    return;
+  }
+
+  setErrors({});
+
+  setMessageSuccess("✅ Agendamento salvo com sucesso!");
+
+  setNomeCompleto("");
+  setProtocolo("");
+  setDataNascimento("");
+
+  console.log("Dados válidos", resultado.data);
+};
+ 
+
   
   return (
     <main className="bg-green-50 min-h-screen text-green-950 flex flex-col items-center justify-center p-4">
@@ -32,7 +92,12 @@ export default function Cadastro() {
           </p>
         </div>
 
-        <form className="flex flex-col gap-5">
+        <form 
+          className="flex flex-col gap-5"  
+          onSubmit={(e) => {e.preventDefault();
+          handleSubmit();
+          }}
+        >
           <div>
             <label
               htmlFor="nomeCompleto"
@@ -44,9 +109,16 @@ export default function Cadastro() {
             <input
               id="nomeCompleto"
               type="text"
+              value={nomeCompleto}
+              onChange={(e) => setNomeCompleto(e.target.value)}
               placeholder="Digite seu nome completo"
               className="border border-gray-300 p-3 rounded-lg w-full outline-none focus:border-green-600"
             />
+            {errors.nomeCompleto && (
+              <p className="text-red-500 text-sm mt-1">
+                {errors.nomeCompleto}
+              </p>
+            )}
           </div>
 
           <div>
@@ -60,9 +132,16 @@ export default function Cadastro() {
             <input
               id="protocolo"
               type="text"
+              value={protocolo}
+              onChange={(e) => setProtocolo(e.target.value)}
               placeholder="Digite o número do protocolo"
               className="border border-gray-300 p-3 rounded-lg w-full outline-none focus:border-green-600"
             />
+            {errors.protocolo && (
+              <p className="text-red-500 text-sm mt-1">
+                {errors.protocolo}
+              </p>
+            )}
           </div>
 
           <div>
@@ -76,16 +155,28 @@ export default function Cadastro() {
             <input
               id="dataNascimento"
               type="date"
+              value={dataNascimento}
+              onChange={(e) => setDataNascimento(e.target.value)}
               className="border border-gray-300 p-3 rounded-lg w-full outline-none focus:border-green-600"
             />
+            {errors.dataNascimento && (
+              <p className="text-red-500 text-sm mt-1">
+                {errors.dataNascimento}
+              </p>
+            )}
           </div>
 
           <button
-            type="button"
+            type="submit"
             className="bg-green-700 hover:bg-green-800 text-white font-bold py-3 px-4 rounded-lg mt-2 w-full"
           >
             Salvar Agendamento
           </button>
+          {messageSuccess && (
+         <div className="bg-green-100 border border-green-300 text-green-800 text-center font-medium p-3 rounded-lg">
+           {messageSuccess}
+         </div>
+         )}
         </form>
       </div>
     </main>
