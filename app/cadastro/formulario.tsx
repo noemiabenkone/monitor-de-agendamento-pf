@@ -14,7 +14,7 @@ export default function Cadastro() {
    protocolo: z
     .string()
     .trim()
-    .min(1, "Informe o protocolo"),
+    .min(18, "Informe o protocolo"),
 
    dataNascimento: z
     .string()
@@ -28,7 +28,7 @@ export default function Cadastro() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [messageSuccess, setMessageSuccess] = useState("");
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
   const resultado = cadastroSchema.safeParse({
     nomeCompleto,
     protocolo,
@@ -51,13 +51,28 @@ export default function Cadastro() {
 
   setErrors({});
 
+  const response = await fetch("/api/agendar", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      nomeCompleto,
+      protocolo,
+      dataNascimento,
+    }),
+  });
+
+  if (!response.ok) {
+    setMessageSuccess("");
+    return;
+  }
+
   setMessageSuccess("✅ Agendamento salvo com sucesso!");
 
   setNomeCompleto("");
   setProtocolo("");
   setDataNascimento("");
-
-  console.log("Dados válidos", resultado.data);
 };
  
 
