@@ -1,9 +1,9 @@
-import Image from "next/image";
+import Cadastro from './cadastro/formulario';
 
 export default function Home() {
   return (
     <div>
-      hello world
+      <Cadastro />
     </div>
   );
 }
