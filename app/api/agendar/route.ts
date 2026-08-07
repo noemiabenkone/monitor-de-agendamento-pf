@@ -18,3 +18,9 @@ export async function POST(request: Request) {
     message: "Dados recebidos com sucesso!",
   });
 }
+
+export async function GET() {
+  const agendamentos = await prisma.agendamento.findMany();
+  
+  return NextResponse.json(agendamentos);
+}

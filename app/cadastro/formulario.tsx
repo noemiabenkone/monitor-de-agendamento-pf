@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { z } from "zod";
+import Link from "next/link";
 
 export default function Cadastro() {
 
@@ -27,6 +28,17 @@ export default function Cadastro() {
   const [dataNascimento, setDataNascimento] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [messageSuccess, setMessageSuccess] = useState("");
+
+  useEffect(() => {
+    async function carregarAgendamentos() {
+      const response = await fetch("/api/agendar");
+
+      const data = await response.json();
+
+    }
+
+     carregarAgendamentos();
+  }, []);
 
   const handleSubmit = async () => {
   const resultado = cadastroSchema.safeParse({
@@ -192,7 +204,16 @@ export default function Cadastro() {
            {messageSuccess}
          </div>
          )}
+        <Link href="/agendamentos">
+          <button
+            type="button"
+            className="bg-gray-300 hover:bg-gray-400 text-black font-semibold py-3 px-4 rounded-lg mt-2 w-full"
+          >
+            Ver Agendamentos Cadastrados
+          </button>
+        </Link>
         </form>
+     
       </div>
     </main>
   );
