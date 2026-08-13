@@ -20,7 +20,34 @@ export async function POST(request: Request) {
 }
 
 export async function GET() {
-  const agendamentos = await prisma.agendamento.findMany();
-  
+  const agendamentos = await prisma.agendamento.findMany({
+    orderBy: { createdAt: "desc" },
+  });
+
   return NextResponse.json(agendamentos);
+}
+
+export async function DELETE(request: Request) {
+  try {
+    const body = await request.json();
+    const id = Number(body?.id);
+
+    if (!id || Number.isNaN(id)) {
+      return NextResponse.json(
+        { message: "Id inválido" },
+        { status: 400 }
+      );
+    }
+
+    await prisma.agendamento.delete({ where: { id } });
+
+    return NextResponse.json({
+      message: "Agendamento excluído com sucesso!",
+    });
+  } catch (error) {
+    return NextResponse.json(
+      { message: "Erro ao excluir agendamento" },
+      { status: 500 }
+    );
+  }
 }

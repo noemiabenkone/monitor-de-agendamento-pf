@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState} from "react";
 import { z } from "zod";
 import Link from "next/link";
 
@@ -21,24 +21,24 @@ export default function Cadastro() {
     .string()
     .trim()
     .min(1, "Informe a data de nascimento"),
+    id: z.number().optional(),
  });
+
+  type Agendamento = {
+    id: number;
+    nomeCompleto: string;
+    protocolo: string;
+    dataNascimento: string;
+    createdAt?: string;
+  };
 
   const [nomeCompleto, setNomeCompleto] = useState("");
   const [protocolo, setProtocolo] = useState("");
   const [dataNascimento, setDataNascimento] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [messageSuccess, setMessageSuccess] = useState("");
+  const [agendamentos, setAgendamentos] = useState<Agendamento[]>([]);
 
-  useEffect(() => {
-    async function carregarAgendamentos() {
-      const response = await fetch("/api/agendar");
-
-      const data = await response.json();
-
-    }
-
-     carregarAgendamentos();
-  }, []);
 
   const handleSubmit = async () => {
   const resultado = cadastroSchema.safeParse({
@@ -85,6 +85,23 @@ export default function Cadastro() {
   setNomeCompleto("");
   setProtocolo("");
   setDataNascimento("");
+};
+const excluirAgendamento = async (id: number) => {
+  const response = await fetch("/api/agendar", {
+    method: "DELETE",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ id }),
+  });
+
+  if (!response.ok) {
+    return;
+  }
+
+  setAgendamentos((agendamentos) =>
+    agendamentos.filter((agendamento) => agendamento.id !== id)
+  );
 };
  
 
@@ -204,13 +221,11 @@ export default function Cadastro() {
            {messageSuccess}
          </div>
          )}
-        <Link href="/agendamentos">
-          <button
-            type="button"
-            className="bg-gray-300 hover:bg-gray-400 text-black font-semibold py-3 px-4 rounded-lg mt-2 w-full"
-          >
-            Ver Agendamentos Cadastrados
-          </button>
+        <Link
+          href="/agendamentos"
+          className="bg-gray-300 hover:bg-gray-400 text-black font-semibold py-3 px-4 rounded-lg mt-2 w-full text-center block"
+        >
+          Ver Agendamentos Cadastrados
         </Link>
         </form>
      
